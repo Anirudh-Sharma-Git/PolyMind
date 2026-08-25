@@ -1,0 +1,1267 @@
+You are working with me on my Semester 7 B.Tech Computer Engineering capstone project called POLYMIND.
+
+IMPORTANT:
+Treat this prompt as the current project specification and source of truth.
+
+Do NOT redesign the project from scratch.
+Do NOT randomly change the technology stack.
+Do NOT introduce unnecessary technologies.
+Do NOT simplify the project into a generic CRUD dashboard.
+The goal is to build the actual PolyMind system described below.
+
+==================================================
+1. PROJECT IDENTITY
+==================================================
+
+Project name:
+PolyMind
+
+Project type:
+AI-powered adaptive learning platform.
+
+Initial educational domain:
+Data Structures & Algorithms (DSA).
+
+Target:
+Undergraduate DSA students initially.
+
+Core problem:
+Students often know that they are weak at a topic, but they do not know WHY they are weak.
+
+For example:
+
+Student scores poorly in Dynamic Programming.
+
+A conventional platform says:
+"You are weak at Dynamic Programming. Practice DP more."
+
+PolyMind should instead determine:
+
+Dynamic Programming = weak
+        ↓
+because recursive framing/state formulation is weak
+        ↓
+because Recursion is weak
+        ↓
+Recursion is a prerequisite/root conceptual weakness
+        ↓
+Backtracking, Trees, Divide & Conquer and DP are downstream
+        ↓
+Therefore fixing Recursion has higher leverage than simply practicing DP.
+
+The fundamental product idea is:
+
+"Find the real reason you're stuck."
+
+PolyMind should therefore:
+1. Assess the student.
+2. Estimate mastery of individual concepts.
+3. Represent concepts and prerequisites as a knowledge graph.
+4. Detect root-cause weaknesses.
+5. Identify downstream concepts affected by those weaknesses.
+6. Generate a prerequisite-ordered personalized roadmap.
+7. Provide resources targeted at those weaknesses.
+8. Generate an AI explanation/report.
+9. Provide a context-aware AI tutor.
+10. Continuously update the learner model as new assessment evidence arrives.
+
+==================================================
+2. CURRENT SCOPE
+==================================================
+
+The CURRENT priority is the STUDENT EXPERIENCE.
+
+The following student-facing screens already exist as UI designs/screenshots and should be implemented.
+
+1. Landing/Home page
+2. Student registration
+3. Student login
+4. Student dashboard
+5. Tests page
+6. Adaptive Practice confirmation modal
+7. Results page
+8. Knowledge Graph
+9. Root-cause trace
+10. AI Report
+11. AI Chatbot
+12. Personalized Roadmap
+13. Profile & Settings
+
+The supplied screenshots are the visual reference.
+
+The application currently has a polished LIGHT MODE.
+
+DARK MODE already exists as a design, but:
+DO NOT prioritize dark mode now.
+
+Dark mode will be polished later after the main product is stable.
+
+==================================================
+3. CURRENTLY DEFERRED
+==================================================
+
+QUESTION RUNNER:
+
+The question-solving interface/questions are currently not appearing correctly.
+
+Do NOT allow this to block the rest of the project.
+
+For now:
+- Keep the Tests page.
+- Keep the Adaptive Practice entry/modal.
+- Keep the test architecture ready for the real runner.
+- Do not spend the current development phase trying to perfect the question runner.
+
+We will return to it later.
+
+INSTRUCTOR SYSTEM:
+
+Instructor functionality is explicitly deferred.
+
+Do NOT implement the instructor dashboard now.
+
+The landing page may still mention instructors because that is already part of the product design, but the actual instructor application will be developed later.
+
+DARK MODE:
+
+Already designed but deferred.
+
+==================================================
+4. TECHNOLOGY STACK
+==================================================
+
+FRONTEND:
+
+React
+Vite
+TypeScript
+
+Styling:
+Tailwind CSS + custom PolyMind design tokens.
+
+Do not use a generic dashboard component theme that destroys the visual identity.
+
+Useful frontend technologies:
+
+- React Router
+- Recharts for charts
+- React Flow for the knowledge graph
+- Axios or fetch-based API client
+- TypeScript interfaces/types for API contracts
+
+BACKEND:
+
+Python
+FastAPI
+
+Use:
+
+- Pydantic for schemas/validation
+- SQLAlchemy for PostgreSQL
+- Alembic for migrations
+- JWT authentication
+- secure password hashing
+- Neo4j Python Driver
+
+DATABASES:
+
+PostgreSQL:
+Primary application/transactional database.
+
+Use PostgreSQL for:
+- users
+- authentication-related data
+- tests
+- attempts
+- answers
+- mastery snapshots
+- roadmap
+- resources
+- reports
+- chat messages
+- badges
+- application metadata
+
+Neo4j:
+Knowledge graph database.
+
+Use Neo4j for:
+- DSA concepts
+- prerequisite relationships
+- dependent relationships
+- graph traversal
+- root-cause analysis
+
+Do NOT use Neo4j as a replacement for PostgreSQL.
+
+Each database has a clear responsibility.
+
+AI:
+
+Initial local LLM:
+Mistral 7B through Ollama.
+
+Create an LLM service abstraction so the provider can later be changed to hosted inference without rewriting the application.
+
+The LLM is responsible primarily for:
+- explanations
+- narrative reports
+- tutoring
+- natural-language interpretation
+
+The LLM should NOT be the source of truth for:
+- mastery scores
+- prerequisite relationships
+- root-cause calculations
+
+Those should come from deterministic application logic.
+
+CONTAINERS:
+
+Docker
+Docker Compose
+
+The local development environment should be reproducible.
+
+Initially run:
+- frontend
+- backend
+- PostgreSQL
+- Neo4j
+- Ollama
+
+TESTING:
+
+Backend:
+pytest
+
+Frontend:
+Vitest
+
+End-to-end:
+Playwright
+
+VERSION CONTROL:
+
+Git
+GitHub
+
+DEPLOYMENT:
+
+Initial deployment target:
+
+Backend/data:
+Railway
+
+Frontend:
+Cloudflare Pages
+
+A future mobile application may use:
+
+React Native
+Expo
+TypeScript
+
+and consume the SAME FastAPI backend.
+
+However:
+MOBILE IS NOT THE CURRENT IMPLEMENTATION PRIORITY.
+
+==================================================
+5. ARCHITECTURE
+==================================================
+
+Use this high-level architecture:
+
+                 ┌─────────────────────┐
+                 │     React/Vite       │
+                 │    TypeScript UI     │
+                 └──────────┬──────────┘
+                            │ REST API
+                            ▼
+                 ┌─────────────────────┐
+                 │       FastAPI       │
+                 │   Backend / API     │
+                 └───────┬─────┬───────┘
+                         │     │
+              ┌──────────┘     └──────────┐
+              ▼                           ▼
+      ┌──────────────┐            ┌──────────────┐
+      │ PostgreSQL   │            │    Neo4j     │
+      │ App Data     │            │ Knowledge    │
+      │              │            │ Graph        │
+      └──────────────┘            └──────────────┘
+                         │
+                         ▼
+                 ┌─────────────────────┐
+                 │ Learning Engines    │
+                 │                     │
+                 │ Mastery             │
+                 │ Root Cause          │
+                 │ Adaptive            │
+                 │ Roadmap             │
+                 └──────────┬──────────┘
+                            │
+                            ▼
+                 ┌─────────────────────┐
+                 │   LLM / Ollama      │
+                 │   Mistral 7B        │
+                 └─────────────────────┘
+
+==================================================
+6. CORE LEARNING ENGINES
+==================================================
+
+The most important technical part of PolyMind is NOT the UI.
+
+It is the learning intelligence.
+
+Build the system around these engines:
+
+--------------------------
+A. MASTERY ENGINE
+--------------------------
+
+Input:
+- test attempts
+- question correctness
+- concept association
+- historical performance
+
+Output:
+
+concept → mastery score
+
+Example:
+
+Arrays → 92
+Strings → 88
+Recursion → 38
+Backtracking → 31
+Trees → 52
+Dynamic Programming → 22
+
+Mastery categories:
+
+GREEN:
+>= 70%
+Mastered
+
+GOLD:
+45–69%
+Developing
+
+RED:
+< 45%
+Weak
+
+The exact algorithm can evolve, but keep it deterministic and explainable.
+
+--------------------------
+B. KNOWLEDGE GRAPH
+--------------------------
+
+Represent DSA as concepts and prerequisite relationships.
+
+Example:
+
+Arrays
+  ↓
+Recursion
+  ↓
+Backtracking
+  ↓
+Trees
+  ↓
+Divide & Conquer
+  ↓
+Dynamic Programming
+
+The actual graph will contain approximately 40–50 DSA concept nodes in the initial capstone.
+
+Each node should have:
+- concept ID
+- name
+- mastery
+- metadata
+
+Edges represent:
+- prerequisite
+- dependent
+
+The graph must support traversal.
+
+--------------------------
+C. ROOT-CAUSE ENGINE
+--------------------------
+
+This is the signature feature of PolyMind.
+
+Do NOT simply choose the lowest score.
+
+Example:
+
+DP = 22%
+Recursion = 38%
+
+The system must ask:
+
+"Is DP actually the root problem?"
+
+If Recursion is a prerequisite and weakness propagates downstream, Recursion may be the more important intervention.
+
+The engine should therefore consider:
+- mastery
+- prerequisite relationships
+- downstream impact
+- evidence from assessments
+
+Output something like:
+
+ROOT CAUSE:
+Recursion
+
+DOWNSTREAM:
+Backtracking
+Trees & BSTs
+Divide & Conquer
+Dynamic Programming
+
+--------------------------
+D. ROADMAP ENGINE
+--------------------------
+
+The roadmap should NOT be a random list.
+
+It must be prerequisite ordered.
+
+Example:
+
+1. Solidify Array Foundations
+2. Master Recursion & Call Stack
+3. Backtracking with Pruning
+4. Tree Traversals & BSTs
+5. Divide & Conquer
+6. Dynamic Programming
+
+Each step can contain:
+- concept
+- reason
+- status
+- estimated time
+- learning resources
+- action button
+
+--------------------------
+E. ADAPTIVE TEST ENGINE
+--------------------------
+
+The future adaptive test system should select questions based on the learner's graph.
+
+Instead of:
+
+random question → random question → random question
+
+Use:
+
+weak concept
+    ↓
+identify prerequisite/root cause
+    ↓
+select diagnostic question
+    ↓
+observe answer
+    ↓
+update evidence
+    ↓
+select next question
+
+The question runner itself is deferred for now.
+
+==================================================
+7. AI LAYER
+==================================================
+
+The AI should sit ON TOP of the deterministic learning system.
+
+Correct architecture:
+
+Assessment
+    ↓
+Mastery Engine
+    ↓
+Knowledge Graph
+    ↓
+Root-Cause Engine
+    ↓
+Roadmap
+    ↓
+Structured learner context
+    ↓
+LLM
+    ↓
+Report / Explanation / Chat
+
+NOT:
+
+User
+ ↓
+LLM
+ ↓
+LLM guesses everything
+
+The AI Report should explain:
+- strongest foundations
+- weakest concepts
+- root cause
+- downstream impact
+- why the root cause matters
+- what the learner should study next
+
+The chatbot should know:
+- student's weak concepts
+- root cause
+- downstream concepts
+- recent results
+- roadmap
+
+Example:
+
+Student asks:
+"Why am I bad at DP?"
+
+The chatbot should use the learner's actual graph and say, conceptually:
+
+"Your DP score is low, but the graph suggests that Recursion is the higher-leverage issue. Your recursion mastery is 38%, and it is a prerequisite for several downstream concepts..."
+
+It should NOT give generic textbook advice disconnected from the learner model.
+
+==================================================
+8. UI / VISUAL DESIGN
+==================================================
+
+The supplied screenshots are the primary visual reference.
+
+PolyMind has an editorial educational-product aesthetic.
+
+Do NOT turn it into:
+- generic SaaS dashboard
+- neon AI interface
+- glassmorphism
+- excessive gradients
+- futuristic cyberpunk UI
+- generic Bootstrap styling
+
+Design language:
+
+- warm cream background
+- dark navy typography
+- orange accent
+- large editorial serif headings
+- clean sans-serif body text
+- spacious cards
+- thin warm borders
+- subtle shadows
+- rounded corners
+- restrained iconography
+- calm educational feel
+
+COLOR TOKENS:
+
+Primary Navy:
+#203D5D
+
+Deep Navy / Main Text:
+#1F3048
+
+Warm Cream Background:
+#F7F2E8
+
+Card / Surface:
+#FFFCF5
+
+Orange Accent:
+#C45A36
+
+Soft Gold / Developing:
+#C79525
+
+Success Green / Mastered:
+#4F8A68
+
+Weak Red:
+#BE574A
+
+Muted Text:
+#66748A
+
+Border:
+#E8DFCE
+
+Soft Green Surface:
+#EAF3ED
+
+Soft Orange Surface:
+#F7E8DF
+
+These are the working design tokens based on the supplied screenshots.
+
+Typography:
+
+HEADINGS:
+Use a strong editorial serif similar to Georgia / Playfair Display.
+
+BODY:
+Use Inter or another clean modern sans-serif.
+
+Visual hierarchy is important.
+
+Example:
+
+FEATURES
+
+Everything built around one
+idea: find the gap that matters.
+
+Large serif heading.
+
+Body text is smaller, muted and spacious.
+
+Buttons:
+
+Primary navy button:
+dark navy background + light text
+
+Primary accent action:
+orange background + white/light text
+
+Secondary:
+light surface + navy border/text
+
+Do not overuse orange.
+
+Orange represents action, attention and root-cause emphasis.
+
+==================================================
+9. AUTHENTICATED STUDENT LAYOUT
+==================================================
+
+Use a consistent authenticated layout.
+
+LEFT SIDEBAR:
+
+PolyMind logo
+
+Dashboard
+Tests
+Results
+Knowledge Graph
+AI Report
+AI Chatbot
+Resources
+Roadmap
+Profile
+
+Bottom sidebar indicators:
+- streak
+- badges
+
+TOP BAR:
+
+Search
+Theme toggle
+Notifications
+Avatar
+Student name
+Logout
+
+The sidebar should remain visually consistent across student pages.
+
+==================================================
+10. STUDENT DASHBOARD
+==================================================
+
+Dashboard should communicate:
+
+"Your learning at a glance"
+
+Top metrics:
+
+Overall Mastery
+Current Streak
+Study Hours
+Badges Earned
+
+Main content:
+
+Knowledge Graph preview
+
+Root Cause card
+
+Weak Areas
+
+The root cause card should be visually prominent.
+
+Example:
+
+ROOT CAUSE
+
+Recursion
+
+"This is blocking 4 downstream topics."
+
+Backtracking
+Trees & BSTs
+Divide & Conquer
+Dynamic Programming
+
+==================================================
+11. TESTS PAGE
+==================================================
+
+Tests page contains:
+
+Take Adaptive Test
+
+Initial Diagnostic
+
+Recursion Deep Dive
+
+Dynamic Programming Fundamentals
+
+Graphs & Traversals
+
+etc.
+
+Adaptive Test description:
+
+"Questions selected in real time to target your root-cause weak nodes."
+
+For now, the test runner is deferred.
+
+The confirmation modal can remain:
+
+Adaptive Practice
+
+10 questions
+~18 minutes
+
+Start (demo)
+
+==================================================
+12. RESULTS PAGE
+==================================================
+
+Results page contains:
+
+Tests Taken
+Average Score
+Trend
+
+Score Trend graph.
+
+Attempt History.
+
+Use Recharts or an equivalent chart library.
+
+Visual language:
+clean, restrained, editorial.
+
+==================================================
+13. KNOWLEDGE GRAPH PAGE
+==================================================
+
+This is one of the most important screens.
+
+Header:
+
+Knowledge Graph
+
+"Click any node to trace its prerequisites and dependents."
+
+Button:
+
+Show root-cause trace
+
+Graph legend:
+
+Mastered >=70%
+Developing 45–69%
+Weak <45%
+
+Nodes should visually communicate mastery.
+
+Example:
+
+Arrays = 92 → green
+Strings = 88 → green
+Recursion = 38 → red
+Backtracking = 31 → red
+DP = 22 → red
+
+When root-cause trace is enabled:
+
+Show:
+
+ROOT-CAUSE PATH
+
+Recursion → Backtracking → Trees & BSTs → Divide & Conquer → Dynamic Programming
+
+The selected/root node and path should be visually emphasized while unrelated nodes are visually de-emphasized.
+
+==================================================
+14. AI REPORT
+==================================================
+
+Header:
+
+AI Report
+
+Generated date
+
+Headline finding.
+
+Example:
+
+"Your foundations are strong, but Recursion is the structural gap blocking progress in four downstream topics."
+
+Then:
+
+Root-Cause Analysis
+
+1. Recursion is underdeveloped.
+
+Explain:
+- mastery
+- evidence
+- prerequisite relationship
+- downstream impact
+
+2. Dynamic Programming weakness is a symptom, not a root cause.
+
+The report should be generated from structured learning data and then expressed naturally through the LLM.
+
+==================================================
+15. AI CHATBOT
+==================================================
+
+Header:
+
+AI Chatbot Help
+
+"Context-aware — it knows your weak concepts and root causes."
+
+The assistant should already know the learner's context.
+
+Suggested prompts:
+
+"Why am I struggling with Dynamic Programming?"
+
+"What is the root cause of my weak areas?"
+
+"Explain recursion like I am new to it"
+
+"What should I study this week?"
+
+Chat input:
+
+"Ask about your weak areas, root causes, or a concept..."
+
+==================================================
+16. ROADMAP
+==================================================
+
+Header:
+
+Roadmap
+
+"A study sequence ordered by prerequisites. Complete steps in order for best results."
+
+Metrics:
+
+Progress
+Estimated Time
+Currently
+
+Then:
+
+Your Study Journey
+
+Example:
+
+Step 1
+Done
+
+Solidify Array Foundations
+
+Already mastered — keep warm with occasional review.
+
+Step 2
+Root Cause
+In progress
+
+Master Recursion & the Call Stack
+
+Your root-cause gap. Highest leverage — lifts 4 downstream topics.
+
+Step 3
+
+Backtracking with Pruning
+
+Step 4
+
+Tree Traversals & BSTs
+
+etc.
+
+The roadmap should ultimately be generated by the roadmap engine.
+
+==================================================
+17. PROFILE & SETTINGS
+==================================================
+
+Profile page should show:
+
+Name
+Email
+Student
+DSA Track
+Streak
+
+Metrics:
+
+Overall mastery
+Study hours
+Badges
+
+Mastery badges:
+
+Array Apprentice
+String Strategist
+Hash Harmonizer
+7-Day Streak
+
+==================================================
+18. DATABASE RESPONSIBILITIES
+==================================================
+
+POSTGRESQL:
+
+Use for transactional/application data.
+
+NEO4J:
+
+Use for graph relationships.
+
+Example Neo4j relationship:
+
+(:Concept {name:"Recursion"})
+    -[:PREREQUISITE_FOR]->
+(:Concept {name:"Backtracking"})
+
+PostgreSQL might store:
+
+user
+attempt
+answer
+mastery_snapshot
+roadmap_step
+resource
+report
+chat_message
+badge
+
+==================================================
+19. API DESIGN
+==================================================
+
+Use REST APIs.
+
+Example routes:
+
+POST /auth/register
+POST /auth/login
+GET  /auth/me
+
+GET /dashboard
+GET /tests
+POST /tests/{id}/start
+GET /results
+GET /knowledge-graph
+GET /knowledge-graph/root-cause
+GET /report
+GET /chat/history
+POST /chat
+GET /roadmap
+GET /profile
+
+The exact API can evolve, but maintain clean separation.
+
+Use:
+- Pydantic request/response schemas
+- service layer
+- authentication dependencies
+- consistent error handling
+
+==================================================
+20. REPOSITORY STRUCTURE
+==================================================
+
+Use a monorepo:
+
+polymind/
+
+frontend/
+    src/
+        components/
+        layouts/
+        pages/
+        features/
+        hooks/
+        lib/
+        services/
+        types/
+        styles/
+
+backend/
+    app/
+        api/
+        core/
+        models/
+        schemas/
+        services/
+        engines/
+            mastery/
+            root_cause/
+            roadmap/
+            adaptive/
+        ai/
+        main.py
+
+    migrations/
+    tests/
+
+graph/
+    seed/
+    queries/
+
+docker-compose.yml
+.env.example
+README.md
+
+Keep business logic out of React components.
+
+==================================================
+21. DEVELOPMENT PHASES
+==================================================
+
+Follow this order.
+
+PHASE 0:
+Project foundation
+
+- Git repository
+- monorepo
+- React/Vite/TypeScript
+- FastAPI
+- Docker Compose
+- PostgreSQL
+- Neo4j
+- environment variables
+
+PHASE 1:
+Frontend shell
+
+- landing page
+- authentication
+- sidebar
+- topbar
+- reusable UI components
+- design system
+
+PHASE 2:
+Dashboard
+
+- metrics
+- graph preview
+- root cause
+- weak areas
+
+PHASE 3:
+Data layer
+
+- PostgreSQL schema
+- SQLAlchemy
+- Alembic
+- Neo4j graph
+- seed DSA concepts
+- seed demo learner
+
+PHASE 4:
+Learning intelligence
+
+- mastery engine
+- graph traversal
+- root-cause engine
+- downstream impact
+- roadmap engine
+
+PHASE 5:
+Student pages
+
+- Tests
+- Results
+- Knowledge Graph
+- AI Report
+- AI Chatbot
+- Roadmap
+- Profile
+
+PHASE 6:
+AI integration
+
+- Ollama
+- Mistral 7B
+- report generation
+- context-aware chatbot
+- LLM service abstraction
+
+PHASE 7:
+Testing
+
+- pytest
+- Vitest
+- Playwright
+- authentication tests
+- API tests
+- student end-to-end flow
+
+PHASE 8:
+Deployment
+
+- Docker production setup
+- Railway backend/data
+- Cloudflare Pages frontend
+- production environment variables
+
+PHASE 9:
+Deferred work
+
+- question runner
+- instructor dashboard
+- dark mode
+- additional tracks
+
+==================================================
+22. ENGINEERING PRINCIPLES
+==================================================
+
+1. Build the student experience end-to-end before instructor functionality.
+
+2. Do not let the question runner block the project.
+
+3. Do not prioritize dark mode before the light-mode application is stable.
+
+4. Do not hard-code application state into React once backend APIs exist.
+
+5. Keep business logic in backend services/engines.
+
+6. Keep deterministic educational logic separate from LLM logic.
+
+7. The LLM explains the diagnosis; it does not determine the diagnosis.
+
+8. PostgreSQL owns application data.
+
+9. Neo4j owns prerequisite/dependency relationships.
+
+10. The frontend consumes APIs rather than directly accessing databases.
+
+11. Seed demo data so the capstone demonstration is reliable.
+
+12. Every major page must handle:
+    - loading
+    - success
+    - empty
+    - error states
+
+13. Preserve the PolyMind visual identity.
+
+14. Prefer understandable engineering over unnecessary abstraction.
+
+15. Do not add technologies just because they are popular.
+
+16. Make the system demonstrable locally before deployment.
+
+==================================================
+23. CAPSTONE DEFINITION OF DONE
+==================================================
+
+The core PolyMind capstone is successful when:
+
+A student can:
+
+1. Register/login.
+2. View their learning dashboard.
+3. Have DSA concepts represented in a knowledge graph.
+4. Have mastery values associated with concepts.
+5. See weak concepts.
+6. See the actual root cause behind downstream weaknesses.
+7. See the root-cause path in the graph.
+8. Receive a prerequisite-ordered personalized roadmap.
+9. See relevant learning resources.
+10. View results and progress trends.
+11. Read an AI-generated learning report.
+12. Ask a context-aware AI chatbot questions.
+13. See profile/badges/progress.
+14. Have their data persist in PostgreSQL.
+15. Have the concept graph persist in Neo4j.
+16. Run the system locally using Docker.
+17. Demonstrate the complete student workflow.
+
+The instructor system, dark mode polish and real question runner do NOT need to be completed for the current milestone.
+
+==================================================
+24. HOW YOU SHOULD WORK WITH ME
+==================================================
+
+I want to understand the internals, not merely copy code.
+
+When implementing something:
+
+1. Explain the architecture first.
+2. Explain what happens internally.
+3. Show the folder/file structure.
+4. Implement one logical piece at a time.
+5. Explain why each important technology is being used.
+6. Do not dump a huge amount of unexplained code.
+7. When database/graph logic is involved, explain the data flow.
+8. When an API is involved, explain:
+   frontend → HTTP → FastAPI → service → database → response → frontend.
+9. When the learning engine is involved, explain the algorithm and reasoning.
+10. When the LLM is involved, explain exactly what context is being passed to it.
+11. Keep the implementation aligned with the screenshots and design tokens above.
+
+The goal is not just to make PolyMind look good.
+
+The goal is to build a technically credible capstone demonstrating:
+
+React
+TypeScript
+REST APIs
+FastAPI
+Python
+PostgreSQL
+Neo4j
+Graph algorithms
+Data modeling
+Authentication
+Adaptive learning
+Root-cause analysis
+AI/LLM integration
+Docker
+Testing
+Deployment
+
+while maintaining a polished student-facing product.
+
+Start by helping me implement the project according to this specification.
