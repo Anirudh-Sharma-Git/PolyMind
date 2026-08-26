@@ -19,7 +19,7 @@ fun HomeHeader(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
             text = "Good morning, $userName",
@@ -31,6 +31,12 @@ fun HomeHeader(
             text = "Ready to learn?",
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground
+        )
+
+        Text(
+            text = "Continue where you left off.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = PolyMindTextSecondary
         )
     }
 }

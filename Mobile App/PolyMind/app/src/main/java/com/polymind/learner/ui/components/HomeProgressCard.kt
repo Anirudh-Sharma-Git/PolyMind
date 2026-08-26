@@ -37,7 +37,7 @@ fun HomeProgressCard(
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(15.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
             Row(
@@ -45,23 +45,23 @@ fun HomeProgressCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "Your Progress",
+                        text = "Overall mastery",
                         style = MaterialTheme.typography.titleMedium
                     )
 
                     Text(
-                        text = "Keep building your mastery",
+                        text = "Your learning progress",
                         style = MaterialTheme.typography.bodySmall,
                         color = PolyMindTextSecondary
                     )
                 }
 
                 Text(
-                    text = "$completed/$total",
-                    style = MaterialTheme.typography.titleMedium,
+                    text = "${(progress * 100).toInt()}%",
+                    style = MaterialTheme.typography.headlineSmall,
                     color = PolyMindGreen
                 )
             }
@@ -75,11 +75,22 @@ fun HomeProgressCard(
                 trackColor = MaterialTheme.colorScheme.surfaceVariant
             )
 
-            Text(
-                text = "${(progress * 100).toInt()}% overall progress",
-                style = MaterialTheme.typography.bodySmall,
-                color = PolyMindTextSecondary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "$completed concepts mastered",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PolyMindTextSecondary
+                )
+
+                Text(
+                    text = "$total total concepts",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PolyMindTextSecondary
+                )
+            }
         }
     }
 }

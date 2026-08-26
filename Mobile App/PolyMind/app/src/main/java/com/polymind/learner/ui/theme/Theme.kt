@@ -1,12 +1,13 @@
 package com.polymind.learner.ui.theme
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
-private val PolyMindLightColorScheme = lightColorScheme(
+private val LightColorScheme = lightColorScheme(
     primary = PolyMindOrange,
     onPrimary = PolyMindSurface,
 
@@ -25,21 +26,30 @@ private val PolyMindLightColorScheme = lightColorScheme(
     surfaceVariant = PolyMindSurfaceSecondary,
     onSurfaceVariant = PolyMindTextSecondary,
 
-    outline = PolyMindBorder,
+    // Navigation / selected-item colors
+    primaryContainer = PolyMindOrangeLight,
+    onPrimaryContainer = PolyMindNavy,
 
-    error = PolyMindError,
-    onError = PolyMindSurface
+    secondaryContainer = PolyMindOrangeLight,
+    onSecondaryContainer = PolyMindNavy,
+
+    surfaceContainer = PolyMindBackground,
+    surfaceContainerLow = PolyMindBackground,
+    surfaceContainerHigh = PolyMindSurface,
+    surfaceContainerHighest = PolyMindSurfaceSecondary,
+
+    outline = PolyMindBorder
 )
 
-private val PolyMindDarkColorScheme = darkColorScheme(
+private val DarkColorScheme = darkColorScheme(
     primary = PolyMindOrange,
-    onPrimary = PolyMindSurface,
+    onPrimary = PolyMindDarkBackground,
 
-    secondary = PolyMindOrangeLight,
+    secondary = PolyMindGreen,
     onSecondary = PolyMindDarkBackground,
 
-    tertiary = PolyMindGreen,
-    onTertiary = PolyMindSurface,
+    tertiary = PolyMindGold,
+    onTertiary = PolyMindDarkBackground,
 
     background = PolyMindDarkBackground,
     onBackground = PolyMindDarkTextPrimary,
@@ -50,23 +60,39 @@ private val PolyMindDarkColorScheme = darkColorScheme(
     surfaceVariant = PolyMindDarkSurfaceVariant,
     onSurfaceVariant = PolyMindDarkTextSecondary,
 
-    outline = PolyMindDarkBorder,
+    primaryContainer = PolyMindOrange,
+    onPrimaryContainer = PolyMindDarkBackground,
 
-    error = PolyMindError,
-    onError = PolyMindSurface
+    secondaryContainer = PolyMindDarkSurfaceVariant,
+    onSecondaryContainer = PolyMindDarkTextPrimary,
+
+    surfaceContainer = PolyMindDarkBackground,
+    surfaceContainerLow = PolyMindDarkBackground,
+    surfaceContainerHigh = PolyMindDarkSurface,
+    surfaceContainerHighest = PolyMindDarkSurfaceVariant,
+
+    outline = PolyMindDarkBorder
 )
 
 @Composable
 fun PolyMindTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme =
-        if (darkTheme) {
-            PolyMindDarkColorScheme
-        } else {
-            PolyMindLightColorScheme
-        }
+    /*
+     * Dynamic colors are intentionally disabled.
+     *
+     * Android's dynamic Material colors were producing
+     * the purple navigation bar seen in the screenshot.
+     * PolyMind uses its own fixed brand palette.
+     */
+
+    val colorScheme = if (darkTheme) {
+        DarkColorScheme
+    } else {
+        LightColorScheme
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,

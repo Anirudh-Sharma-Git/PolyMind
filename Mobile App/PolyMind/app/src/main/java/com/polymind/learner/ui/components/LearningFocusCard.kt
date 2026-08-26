@@ -37,12 +37,13 @@ fun LearningFocusCard(
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
 
             Text(
                 text = "Continue learning",
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                color = PolyMindTextSecondary
             )
 
             Row(
@@ -50,15 +51,15 @@ fun LearningFocusCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Text(
                         text = topic,
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.headlineSmall
                     )
 
                     Text(
-                        text = "Root-cause focus",
+                        text = "Current focus",
                         style = MaterialTheme.typography.bodySmall,
                         color = PolyMindTextSecondary
                     )
@@ -66,13 +67,13 @@ fun LearningFocusCard(
 
                 Text(
                     text = "$mastery%",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.headlineSmall,
                     color = PolyMindOrange
                 )
             }
 
             Text(
-                text = "Master the call stack and recursive thinking.",
+                text = "Build a stronger understanding of recursive thinking and the call stack.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = PolyMindTextSecondary
             )
