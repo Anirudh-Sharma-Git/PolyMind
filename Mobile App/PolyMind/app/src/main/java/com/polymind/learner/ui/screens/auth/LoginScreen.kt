@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,12 +29,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.polymind.learner.ui.theme.PolyMindPrimary
 import com.polymind.learner.ui.theme.PolyMindTextSecondary
+import com.polymind.learner.ui.viewmodel.AuthUiState
 
 @Composable
 fun LoginScreen(
-    onLogin: () -> Unit,
+    uiState: AuthUiState,
+    onLogin: (String, String) -> Unit,
     onSignup: () -> Unit
 ) {
 
@@ -61,9 +63,7 @@ fun LoginScreen(
             style = MaterialTheme.typography.headlineMedium
         )
 
-        Spacer(
-            modifier = Modifier.height(8.dp)
-        )
+        Spacer(Modifier.height(8.dp))
 
         Text(
             text = "Sign in to continue learning with PolyMind.",
@@ -71,9 +71,7 @@ fun LoginScreen(
             color = PolyMindTextSecondary
         )
 
-        Spacer(
-            modifier = Modifier.height(28.dp)
-        )
+        Spacer(Modifier.height(28.dp))
 
         OutlinedTextField(
             value = email,
@@ -87,12 +85,11 @@ fun LoginScreen(
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email
-            )
+            ),
+            enabled = !uiState.isLoading
         )
 
-        Spacer(
-            modifier = Modifier.height(14.dp)
-        )
+        Spacer(Modifier.height(14.dp))
 
         OutlinedTextField(
             value = password,
@@ -104,6 +101,7 @@ fun LoginScreen(
                 Text("Password")
             },
             singleLine = true,
+            enabled = !uiState.isLoading,
             visualTransformation =
                 if (passwordVisible)
                     VisualTransformation.None
@@ -118,43 +116,62 @@ fun LoginScreen(
                     Icon(
                         imageVector =
                             if (passwordVisible)
-                                Icons.Default.Visibility
+                                Icons.Default.VisibilityOff
                             else
-                                Icons.Default.VisibilityOff,
+                                Icons.Default.Visibility,
                         contentDescription = "Toggle password visibility"
                     )
                 }
-            },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password
-            )
+            }
         )
 
+        if (uiState.error != null) {
+
+            Text(
+                text = uiState.error,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(
+                    top = 8.dp
+                )
+            )
+        }
+
         TextButton(
-            onClick = { }
+            onClick = { },
+            enabled = !uiState.isLoading
         ) {
             Text("Forgot password?")
         }
 
-        Spacer(
-            modifier = Modifier.height(8.dp)
-        )
+        Spacer(Modifier.height(8.dp))
 
         Button(
-            onClick = onLogin,
+            onClick = {
+                onLogin(email, password)
+            },
             modifier = Modifier.fillMaxWidth(),
-            enabled = email.isNotBlank() && password.isNotBlank()
+            enabled =
+                email.isNotBlank() &&
+                        password.isNotBlank() &&
+                        !uiState.isLoading
         ) {
-            Text("Login")
+
+            if (uiState.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.height(20.dp)
+                )
+            } else {
+                Text("Login")
+            }
         }
 
-        Spacer(
-            modifier = Modifier.height(16.dp)
-        )
+        Spacer(Modifier.height(16.dp))
 
         TextButton(
             onClick = onSignup,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !uiState.isLoading
         ) {
             Text("Don't have an account? Sign up")
         }

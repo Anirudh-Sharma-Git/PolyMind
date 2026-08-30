@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,10 +30,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.polymind.learner.ui.theme.PolyMindTextSecondary
+import com.polymind.learner.ui.viewmodel.AuthUiState
 
 @Composable
 fun SignupScreen(
-    onSignup: () -> Unit,
+    uiState: AuthUiState,
+    onSignup: (String, String, String) -> Unit,
     onLogin: () -> Unit
 ) {
 
@@ -72,9 +75,7 @@ fun SignupScreen(
             style = MaterialTheme.typography.headlineMedium
         )
 
-        Spacer(
-            modifier = Modifier.height(8.dp)
-        )
+        Spacer(Modifier.height(8.dp))
 
         Text(
             text = "Start your personalized learning journey.",
@@ -82,9 +83,7 @@ fun SignupScreen(
             color = PolyMindTextSecondary
         )
 
-        Spacer(
-            modifier = Modifier.height(28.dp)
-        )
+        Spacer(Modifier.height(28.dp))
 
         OutlinedTextField(
             value = name,
@@ -95,12 +94,11 @@ fun SignupScreen(
             label = {
                 Text("Name")
             },
-            singleLine = true
+            singleLine = true,
+            enabled = !uiState.isLoading
         )
 
-        Spacer(
-            modifier = Modifier.height(14.dp)
-        )
+        Spacer(Modifier.height(14.dp))
 
         OutlinedTextField(
             value = email,
@@ -112,14 +110,13 @@ fun SignupScreen(
                 Text("Email")
             },
             singleLine = true,
+            enabled = !uiState.isLoading,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email
             )
         )
 
-        Spacer(
-            modifier = Modifier.height(14.dp)
-        )
+        Spacer(Modifier.height(14.dp))
 
         OutlinedTextField(
             value = password,
@@ -131,6 +128,7 @@ fun SignupScreen(
                 Text("Password")
             },
             singleLine = true,
+            enabled = !uiState.isLoading,
             visualTransformation =
                 if (passwordVisible)
                     VisualTransformation.None
@@ -145,21 +143,16 @@ fun SignupScreen(
                     Icon(
                         imageVector =
                             if (passwordVisible)
-                                Icons.Default.Visibility
+                                Icons.Default.VisibilityOff
                             else
-                                Icons.Default.VisibilityOff,
+                                Icons.Default.Visibility,
                         contentDescription = "Toggle password visibility"
                     )
                 }
-            },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password
-            )
+            }
         )
 
-        Spacer(
-            modifier = Modifier.height(14.dp)
-        )
+        Spacer(Modifier.height(14.dp))
 
         OutlinedTextField(
             value = confirmPassword,
@@ -171,6 +164,7 @@ fun SignupScreen(
                 Text("Confirm Password")
             },
             singleLine = true,
+            enabled = !uiState.isLoading,
             isError =
                 confirmPassword.isNotEmpty() &&
                         !passwordsMatch,
@@ -186,35 +180,55 @@ fun SignupScreen(
                 if (passwordVisible)
                     VisualTransformation.None
                 else
-                    PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password
-            )
+                    PasswordVisualTransformation()
         )
 
-        Spacer(
-            modifier = Modifier.height(20.dp)
-        )
+        if (uiState.error != null) {
+
+            Text(
+                text = uiState.error,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(
+                    top = 8.dp
+                )
+            )
+        }
+
+        Spacer(Modifier.height(20.dp))
 
         Button(
-            onClick = onSignup,
+            onClick = {
+                onSignup(
+                    name,
+                    email,
+                    password
+                )
+            },
             modifier = Modifier.fillMaxWidth(),
             enabled =
                 name.isNotBlank() &&
                         email.isNotBlank() &&
                         password.isNotBlank() &&
-                        passwordsMatch
+                        passwordsMatch &&
+                        !uiState.isLoading
         ) {
-            Text("Create Account")
+
+            if (uiState.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.height(20.dp)
+                )
+            } else {
+                Text("Create Account")
+            }
         }
 
-        Spacer(
-            modifier = Modifier.height(12.dp)
-        )
+        Spacer(Modifier.height(12.dp))
 
         TextButton(
             onClick = onLogin,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !uiState.isLoading
         ) {
             Text("Already have an account? Login")
         }
